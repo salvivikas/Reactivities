@@ -1,14 +1,47 @@
 @API_HostAddress = https://localhost:5001
+@activityId = 1712534a-c106-4db5-b4b6-c881b282cb4f
 
-GET {{API_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
-
+### Get all activities
 GET {{API_HostAddress}}/api/activities
 Accept: application/json
 
-###
-
-GET {{API_HostAddress}}/api/activities/1712534a-c106-4db5-b4b6-c881b282cb4f
+### Get an activity (set activityId to an existing activity ID)
+GET {{API_HostAddress}}/api/activities/{{activityId}}
 Accept: application/json
+
+### Create an activity (copy the returned ID into activityId for subsequent requests)
+POST {{API_HostAddress}}/api/activities
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Evening walk",
+  "date": "2026-11-01T18:00:00Z",
+  "description": "A walk through the park.",
+  "category": "culture",
+  "isCancelled": false,
+  "city": "London",
+  "venue": "Hyde Park",
+  "latitude": 51.5073,
+  "longitude": -0.1657
+}
+
+### Update an activity
+PUT {{API_HostAddress}}/api/activities
+Content-Type: application/json
+
+{
+  "id": "{{activityId}}",
+  "title": "Updated evening walk",
+  "date": "2026-11-01T19:00:00Z",
+  "description": "An updated walk through the park.",
+  "category": "culture",
+  "isCancelled": false,
+  "city": "London",
+  "venue": "Hyde Park",
+  "latitude": 51.5073,
+  "longitude": -0.1657
+}
+
+### Delete an activity
+DELETE {{API_HostAddress}}/api/activities/{{activityId}}

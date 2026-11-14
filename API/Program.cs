@@ -1,5 +1,9 @@
+using API.Midddleware;
 using Application.Actvities;
+using Application.Actvities.Validators;
 using Application.Core;
+using FluentValidation;
+using Microsoft.AspNetCore.Components.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Persistance;
 using Scalar.AspNetCore;
@@ -15,12 +19,17 @@ builder.Services.AddControllers();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
-    options.UseSqlite(builder.Configuration .GetConnectionString("DefaultConnection"));
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 builder.Services.AddCors();
 builder.Services.AddMediatR(x =>
-    x.RegisterServicesFromAssemblyContaining<GetActivityList.Handler>());
+    {
+        x.RegisterServicesFromAssemblyContaining<GetActivityList.Handler>();
+        x.AddOpenBehavior(typeof(ValidationBehavior<,>));
+    });
 builder.Services.AddAutoMapper(typeof(MappingProfiles).Assembly);
+builder.Services.AddValidatorsFromAssemblyContaining<CreateActivityValidator>();
+builder.Services.AddTransient<ExceptionMiddleware>();
 
 var app = builder.Build();
 
@@ -32,6 +41,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseRouting();
+
+app.UseMiddleware<ExceptionMiddleware>();
 
 app.UseCors(x =>
 {

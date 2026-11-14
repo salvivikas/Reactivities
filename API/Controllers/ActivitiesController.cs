@@ -1,5 +1,7 @@
 using Application.Actvities;
+using Application.Actvities.DTOs;
 using Domain;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
@@ -16,26 +18,25 @@ public class ActivitiesController() : BaseApiController
     [HttpGet("{id}")]
     public async Task<ActionResult<Activity>> GetActivityDetail(string id)
     {
-        return await Mediator.Send(new GetActivityDetails.Query() { Id = id });
+        throw new Exception("Test exception");
+        //return HandleResult(await Mediator.Send(new GetActivityDetails.Query() { Id = id }));
     }
 
     [HttpPost]
-    public async Task<ActionResult<string>> CreateActivity(Activity activity)
+    public async Task<ActionResult<string>> CreateActivity(CreateActivityDto activityDto)
     {
-        return await Mediator.Send(new CreateActivity.Command() { Activity = activity });
+        return HandleResult(await Mediator.Send(new CreateActivity.Command() { ActivityDto = activityDto }));
     }
 
     [HttpPut]
-    public async Task<ActionResult<string>> EditActivity(Activity activity)
+    public async Task<ActionResult<Unit>> EditActivity(EditActivityDto activity)
     {
-        await Mediator.Send(new EditActivity.Command() { Activity = activity });
-        return NoContent();
+        return HandleResult(await Mediator.Send(new EditActivity.Command() { ActivityDto = activity }));
     }
 
     [HttpDelete("{id}")]
-    public async Task<ActionResult<string>> DeleteActivity(string id)
+    public async Task<ActionResult<Unit>> DeleteActivity(string id)
     {
-        await Mediator.Send(new DeleteActivity.Command() { Id = id });
-        return Ok();
+        return HandleResult(await Mediator.Send(new DeleteActivity.Command() { Id = id }));
     }
 }
