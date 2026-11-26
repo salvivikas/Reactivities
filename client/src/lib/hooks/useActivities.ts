@@ -1,6 +1,10 @@
+import type { Activity } from "../types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import agent from "../api/agent";
 import { useLocation } from "react-router";
+
+type ActivityWrite = Omit<Activity, "id" | "isCancelled" | "latitude" | "longitude"> &
+  Partial<Pick<Activity, "latitude" | "longitude">>;
 
 export const useActivities = (id?: string) => {
   const queryClient = useQueryClient();
@@ -25,7 +29,7 @@ export const useActivities = (id?: string) => {
   });
 
   const updateActivity = useMutation({
-    mutationFn: async (activity: Activity) => {
+    mutationFn: async (activity: ActivityWrite & Pick<Activity, "id">) => {
       await agent.put<Activity>("/activities", activity);
     },
     onSuccess: async () => {
@@ -34,8 +38,8 @@ export const useActivities = (id?: string) => {
   });
 
   const createActivity = useMutation({
-    mutationFn: async (activity: Activity) => {
-      const response = await agent.post<Activity>("/activities", activity);
+    mutationFn: async (activity: ActivityWrite) => {
+      const response = await agent.post<string>("/activities", activity);
       return response.data;
     },
     onSuccess: async () => {

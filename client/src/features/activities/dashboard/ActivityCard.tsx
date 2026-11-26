@@ -1,3 +1,4 @@
+import type { Activity } from "../../../lib/types";
 import { AccessTime, Place } from "@mui/icons-material";
 import { Avatar, Box, Button, Card, CardContent, CardHeader, Chip, Divider, Typography } from "@mui/material";
 import { Link } from "react-router";

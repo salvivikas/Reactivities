@@ -26,20 +26,22 @@ agent.interceptors.response.use(
   (error) => {
     console.log("Error intercepted in agent.ts", error);
     store.UIStore.isIdle();
+    if (!error.response) return Promise.reject(error);
     const { status, data } = error.response;
     switch (status) {
       case 400:
-        //toast.error("Bad Request");
-        if (data.errors) {
+        if (data?.errors) {
           const modelStateErrors: string[] = [];
           for (const key in data.errors) {
             if (data.errors[key]) {
               modelStateErrors.push(data.errors[key]);
             }
           }
-          throw modelStateErrors.flat();
+          const messages = modelStateErrors.flat();
+          toast.error(messages.join("\n"));
+          throw messages;
         } else {
-          toast.error(data);
+          toast.error(typeof data === "string" ? data : data?.title || "Bad request");
         }
         break;
       case 401:
