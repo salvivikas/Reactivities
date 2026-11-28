@@ -3,13 +3,42 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Domain;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace Persistance;
+
 public class DbIntializer
 {
-    public static async Task SeedData(AppDbContext context)
+    public static async Task SeedData(AppDbContext context, UserManager<User> userManager)
     {
-        if(context.Activities.Any())
+        if (!await userManager.Users.AnyAsync())
+        {
+            var seedUsers = new[]
+            {
+                (DisplayName: "Bob", Email: "bob@test.com"),
+                (DisplayName: "Tom", Email: "tom@example.com"),
+                (DisplayName: "Jane", Email: "jane@example.com")
+            };
+
+            foreach (var seedUser in seedUsers)
+            {
+                var result = await userManager.CreateAsync(new User
+                {
+                    DisplayName = seedUser.DisplayName,
+                    UserName = seedUser.Email,
+                    Email = seedUser.Email
+                }, "Pa$$w0rd");
+
+                if (!result.Succeeded)
+                {
+                    var errors = string.Join(", ", result.Errors.Select(error => error.Description));
+                    throw new InvalidOperationException($"Could not seed {seedUser.Email}. {errors}");
+                }
+            }
+        }
+
+        if (context.Activities.Any())
         {
             return;
         }
