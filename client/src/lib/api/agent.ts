@@ -7,6 +7,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const agent = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
+  withCredentials: true,
 });
 
 agent.interceptors.request.use(async (config) => {
@@ -38,7 +39,9 @@ agent.interceptors.response.use(
             }
           }
           const messages = modelStateErrors.flat();
-          toast.error(messages.join("\n"));
+          if (error.config?.url !== "/account/register") {
+            toast.error(messages.join("\n"));
+          }
           throw messages;
         } else {
           toast.error(typeof data === "string" ? data : data?.title || "Bad request");

@@ -3,13 +3,20 @@ import ActivityCard from "./ActivityCard";
 import { useActivities } from "../../../lib/hooks/useActivities";
 
 function ActivityList() {
-  const { activities, isPending } = useActivities();
+  const { activities, isLoading } = useActivities();
 
-  if (!activities || isPending) {
+  if (isLoading) {
     return (
       <Typography variant="h5" align="center" sx={{ mt: 10 }}>
-        {" "}
         Loading...
+      </Typography>
+    );
+  }
+
+  if (!activities) {
+    return (
+      <Typography variant="h5" align="center" sx={{ mt: 10 }}>
+        No Activities Found
       </Typography>
     );
   }

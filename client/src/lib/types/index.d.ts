@@ -1,4 +1,4 @@
-export type Activity = {
+type Activity = {
   id: string
   title: string
   date: string
@@ -11,7 +11,14 @@ export type Activity = {
   longitude: number
 };
 
-export interface LocationIQSuggestion {
+type User = {
+  id: string,
+  email: string,
+  displayName: string,
+  imageUrl?: string
+}
+
+type LocationIQSuggestion = {
   place_id: string
   osm_id: string
   osm_type: string
@@ -27,7 +34,7 @@ export interface LocationIQSuggestion {
   address: LocationIQAddress
 }
 
-export interface LocationIQAddress {
+type LocationIQAddress = {
   name: string
   house_number: string
   road: string
@@ -42,3 +49,4 @@ export interface LocationIQAddress {
   country: string
   country_code: string
 }
+
